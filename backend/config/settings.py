@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     'django_filters',
 
     'apps.accounts.apps.AccountsConfig',
-    'apps.teachers.apps.TeachersConfig',
+    'apps.instructors.apps.InstructorsConfig',
 ]
 
 AUTH_USER_MODEL = "accounts.User"

@@ -1,7 +1,7 @@
 from django.apps import AppConfig
 
 
-class TeachersConfig(AppConfig):
+class InstructorsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'apps.teachers'
+    name = 'apps.instructors'
 
