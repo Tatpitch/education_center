@@ -10,10 +10,138 @@ from .models import (
 )
 
 
-admin.site.register(Instructor)
-admin.site.register(Education)
-admin.site.register(Qualification)
-admin.site.register(Award)
-admin.site.register(Certificate)
-admin.site.register(DisciplinaryAction)
+class EducationInline(admin.TabularInline):
+    model = Education
+    extra = 0
+
+
+class QualificationInline(admin.TabularInline):
+    model = Qualification
+    extra = 0
+
+
+class AwardInline(admin.TabularInline):
+    model = Award
+    extra = 0
+
+
+class CertificateInline(admin.TabularInline):
+    model = Certificate
+    extra = 0
+
+
+class DisciplinaryActionInline(admin.TabularInline):
+    model = DisciplinaryAction
+    extra = 0
+
+    fields = (
+        "title",
+        "reason",
+        "document_number",
+        "date_issued",
+        "expiry_date",
+        "status",
+        "description",
+    )
+
+    def has_view_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or request.user.has_perm("instructors.view_disciplinaryaction")
+            or request.user.has_perm("instructors.change_disciplinaryaction")
+        )
+
+    def has_add_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or request.user.has_perm("instructors.add_disciplinaryaction")
+        )
+
+    def has_change_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or request.user.has_perm("instructors.change_disciplinaryaction")
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or request.user.has_perm("instructors.delete_disciplinaryaction")
+        )
+
+
+@admin.register(Instructor)
+class InstructorAdmin(admin.ModelAdmin):
+    list_display = (
+        "full_name",
+        "position",
+        "direction",
+        "teaching_start_date",
+    )
+
+    search_fields = (
+        "last_name",
+        "first_name",
+        "middle_name",
+        "position",
+        "direction",
+    )
+
+    list_filter = (
+        "position",
+        "direction",
+    )
+
+    ordering = (
+        "last_name",
+        "first_name",
+    )
+
+    fieldsets = (
+        (
+            "Учетная запись",
+            {
+                "fields": ("user",),
+            },
+        ),
+        (
+            "Личные данные",
+            {
+                "fields": (
+                    ("last_name", "first_name", "middle_name"),
+                ),
+            },
+        ),
+        (
+            "Профессиональная деятельность",
+            {
+                "fields": (
+                    ("position", "direction"),
+                    "teaching_start_date",
+                    "description",
+                ),
+            },
+        ),
+    )
+
+    inlines = [
+        EducationInline,
+        QualificationInline,
+        AwardInline,
+        CertificateInline,
+        DisciplinaryActionInline,
+    ]
+
+    @admin.display(description="ФИО", ordering="last_name")
+    def full_name(self, obj):
+        return " ".join(
+            part
+            for part in (
+                obj.last_name,
+                obj.first_name,
+                obj.middle_name,
+            )
+            if part
+        )
+
 
