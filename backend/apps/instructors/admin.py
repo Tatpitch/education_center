@@ -6,6 +6,7 @@ from .models import (
     Qualification,
     Award,
     Certificate,
+    DisciplinaryAction,
 )
 
 
@@ -14,4 +15,5 @@ admin.site.register(Education)
 admin.site.register(Qualification)
 admin.site.register(Award)
 admin.site.register(Certificate)
+admin.site.register(DisciplinaryAction)
 

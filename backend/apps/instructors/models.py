@@ -245,3 +245,65 @@ class Certificate(models.Model):
     def __str__(self):
         return self.title
 
+
+
+class DisciplinaryAction(models.Model):
+    """Дисциплинарные взыскания преподавателя."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Действует"
+        REMOVED = "removed", "Снято досрочно"
+        EXPIRED = "expired", "Срок действия истёк"
+
+    instructor = models.ForeignKey(
+        Instructor,
+        on_delete=models.CASCADE,
+        related_name="disciplinary_actions",
+        verbose_name="Преподаватель",
+    )
+
+    title = models.CharField(
+        max_length=255,
+        verbose_name="Вид взыскания",
+    )
+
+    reason = models.TextField(
+        verbose_name="Основание взыскания",
+    )
+
+    document_number = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name="Номер приказа",
+    )
+
+    date_issued = models.DateField(
+        verbose_name="Дата вынесения",
+    )
+
+    expiry_date = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name="Дата окончания действия",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+        verbose_name="Статус",
+    )
+
+    description = models.TextField(
+        blank=True,
+        verbose_name="Дополнительные сведения",
+    )
+
+    class Meta:
+        verbose_name = "Дисциплинарное взыскание"
+        verbose_name_plural = "Дисциплинарные взыскания"
+        ordering = ["-date_issued"]
+
+    def __str__(self):
+        return f"{self.title} — {self.instructor}"
+
