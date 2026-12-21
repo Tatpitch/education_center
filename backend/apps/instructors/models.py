@@ -18,37 +18,38 @@ class Instructor(models.Model):
         related_name="instructor",
         verbose_name="Пользователь",
     )
-    # Фамилия
+
     last_name = models.CharField(
         max_length=100,
+        blank=True,
         verbose_name="Фамилия",
     )
-    # Имя
     first_name = models.CharField(
         max_length=100,
+        blank=True,
         verbose_name="Имя",
     )
-    # Отчество
     middle_name = models.CharField(
         max_length=100,
         blank=True,
         verbose_name="Отчество",
     )
-    # Должность
+
     position = models.CharField(
         max_length=150,
+        blank=True,
         verbose_name="Должность",
     )
-
     direction = models.CharField(
         max_length=150,
+        blank=True,
         verbose_name="Направление преподавания",
     )
-
     teaching_start_date = models.DateField(
+        null=True,
+        blank=True,
         verbose_name="Начало педагогической деятельности",
     )
-
     description = models.TextField(
         blank=True,
         verbose_name="О себе и профессиональной деятельности",
@@ -60,7 +61,16 @@ class Instructor(models.Model):
         ordering = ["last_name", "first_name"]
 
     def __str__(self):
-        return f"{self.last_name} {self.first_name}"
+        full_name = " ".join(
+            part
+            for part in (
+                self.last_name,
+                self.first_name,
+                self.middle_name,
+            )
+            if part
+        )
+        return full_name or self.user.get_username()
 
 
 class Education(models.Model):
