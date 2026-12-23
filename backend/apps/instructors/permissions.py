@@ -62,3 +62,40 @@ def setup_instructors_group():
 
     return group
 
+
+
+def setup_staff_group():
+    """
+    Создаёт группу Staff и назначает ей
+    только разрешения на просмотр преподавателей
+    и их профессиональных сведений.
+    """
+
+    group, _ = Group.objects.get_or_create(name="Staff")
+
+    models = (
+        Instructor,
+        Education,
+        Qualification,
+        Award,
+        Certificate,
+    )
+
+    permissions = []
+
+    for model in models:
+        content_type = ContentType.objects.get_for_model(model)
+
+        model_permissions = Permission.objects.filter(
+            content_type=content_type,
+            codename=f"view_{model._meta.model_name}",
+        )
+
+        permissions.extend(model_permissions)
+
+    # Группа получает только перечисленные разрешения.
+    group.permissions.set(permissions)
+
+    return group
+
+

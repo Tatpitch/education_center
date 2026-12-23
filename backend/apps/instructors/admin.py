@@ -1,3 +1,4 @@
+
 from django.contrib import admin
 
 from .models import (
@@ -10,22 +11,36 @@ from .models import (
 )
 
 
-class EducationInline(admin.TabularInline):
+class ReadOnlyInlineMixin:
+    """Делает Inline доступным только для просмотра."""
+
+    def get_readonly_fields(self, request, obj=None):
+        if not self.has_change_permission(request, obj):
+            return tuple(
+                field.name
+                for field in self.model._meta.fields
+                if not field.primary_key
+            )
+
+        return super().get_readonly_fields(request, obj)
+
+
+class EducationInline(ReadOnlyInlineMixin, admin.TabularInline):
     model = Education
     extra = 0
 
 
-class QualificationInline(admin.TabularInline):
+class QualificationInline(ReadOnlyInlineMixin, admin.TabularInline):
     model = Qualification
     extra = 0
 
 
-class AwardInline(admin.TabularInline):
+class AwardInline(ReadOnlyInlineMixin, admin.TabularInline):
     model = Award
     extra = 0
 
 
-class CertificateInline(admin.TabularInline):
+class CertificateInline(ReadOnlyInlineMixin, admin.TabularInline):
     model = Certificate
     extra = 0
 
@@ -47,31 +62,42 @@ class DisciplinaryActionInline(admin.TabularInline):
     def has_view_permission(self, request, obj=None):
         return (
             request.user.is_superuser
-            or request.user.has_perm("instructors.view_disciplinaryaction")
-            or request.user.has_perm("instructors.change_disciplinaryaction")
+            or request.user.has_perm(
+                "instructors.view_disciplinaryaction"
+            )
+            or request.user.has_perm(
+                "instructors.change_disciplinaryaction"
+            )
         )
 
     def has_add_permission(self, request, obj=None):
         return (
             request.user.is_superuser
-            or request.user.has_perm("instructors.add_disciplinaryaction")
+            or request.user.has_perm(
+                "instructors.add_disciplinaryaction"
+            )
         )
 
     def has_change_permission(self, request, obj=None):
         return (
             request.user.is_superuser
-            or request.user.has_perm("instructors.change_disciplinaryaction")
+            or request.user.has_perm(
+                "instructors.change_disciplinaryaction"
+            )
         )
 
     def has_delete_permission(self, request, obj=None):
         return (
             request.user.is_superuser
-            or request.user.has_perm("instructors.delete_disciplinaryaction")
+            or request.user.has_perm(
+                "instructors.delete_disciplinaryaction"
+            )
         )
 
 
 @admin.register(Instructor)
 class InstructorAdmin(admin.ModelAdmin):
+
     list_display = (
         "full_name",
         "position",
@@ -132,6 +158,16 @@ class InstructorAdmin(admin.ModelAdmin):
         DisciplinaryActionInline,
     ]
 
+    def get_readonly_fields(self, request, obj=None):
+        if not self.has_change_permission(request, obj):
+            return tuple(
+                field.name
+                for field in self.model._meta.fields
+                if not field.primary_key
+            )
+
+        return super().get_readonly_fields(request, obj)
+
     @admin.display(description="ФИО", ordering="last_name")
     def full_name(self, obj):
         return " ".join(
@@ -143,5 +179,3 @@ class InstructorAdmin(admin.ModelAdmin):
             )
             if part
         )
-
-
